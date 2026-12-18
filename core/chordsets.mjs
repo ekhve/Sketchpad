@@ -80,6 +80,22 @@ const CHORD_SETS = [
     note: "Open, slow, unresolved. Room for something to happen over it.",
     slots: [[0,"m"],[8,"maj7"],[3,"maj7"],[10,""],[5,"m"],[7,"m"],[0,"sus4"],[5,"m9"]],
     progression: [0,1,3,2], why: "Falls away from home and only half comes back." },
+  { id: "stoop", name: "Boom bap Stoop", mode: "minor",
+    note: "Keep the ninth ringing on the home chord. Leave space for the snare.",
+    slots: [[0,"m9"],[5,"m7"],[7,"m7"],[3,"maj7"],[8,"maj7"],[10,"7"],[0,"m7"],[5,"m9"]],
+    progression: [0,1,0,2], why: "The same minor ninth answers two different bass moves." },
+  { id: "warehouse", name: "House Warehouse", mode: "minor",
+    note: "Short offbeat sevenths over a steady kick.",
+    slots: [[0,"m7"],[5,"m7"],[8,"maj7"],[7,"m7"],[3,"maj7"],[10,"7"],[0,"m9"],[5,"m9"]],
+    progression: [0,1,2,3], why: "The major seventh opens up the loop before the bass slips down a semitone." },
+  { id: "olas", name: "Latin Olas", mode: "major",
+    note: "Try a syncopated bass under these four triads.",
+    slots: [[9,"m"],[2,"m"],[7,""],[0,""],[5,""],[2,"m7"],[7,"7"],[0,"maj7"]],
+    progression: [0,1,2,3], why: "Each root moves up a fourth until the major tonic lands." },
+  { id: "cadence", name: "Jazz turns Cadence", mode: "major",
+    note: "Hold the common tones through the dominant ninth.",
+    slots: [[2,"m7"],[7,"9"],[0,"maj7"],[9,"m7"],[5,"maj7"],[4,"m7"],[7,"7"],[0,"maj9"]],
+    progression: [0,1,2,3], why: "A ii–V–I resolves, then vi leads back to ii." },
 ];
 
 function buildSet(setDef, tonicPc, base = DEFAULT_BASE) {

@@ -5,7 +5,8 @@ import * as Tone from "tone";
    (what any music app can use) and sketchpad/ (what only this app needs): one module per
    capability, each documented, specified and tested on its own. See core/README.md. (D-096) */
 import { bassOptions, BASS_PARAGRAPH, bassTransitions } from "./core/bass.mjs";
-import { inversions, identifyChord, customChordFrom } from "./core/chords.mjs";
+import scores from "./progressions.json";
+import { DICTIONARY, inversions, identifyChord, customChordFrom } from "./core/chords.mjs";
 import { CHORD_SETS, buildSet, setsFor } from "./core/chordsets.mjs";
 import { explainChord, explainProgression, describeChange } from "./core/explain.mjs";
 import { rng, STYLES, patternsFor, climb, renderProgressionFigure, explainFigure, planBar } from "./core/figures.mjs";
@@ -18,7 +19,7 @@ import { NAMES, pc, isWhite, baseOf, noteName, spelling } from "./core/notes.mjs
 import { createDriver, loopIndex } from "./core/transport.mjs";
 import { MAX_VOICES, voiceLifetime, reapVoices, barSecondsAt, pickVoiceIndex, rollOffsets } from "./core/playback.mjs";
 import { PLAY_PATTERNS, RUN_STEP, isRun, playPlan } from "./core/arpeggio.mjs";
-import { scaleById, scalePcs, fitScales, keysContaining, scalesContaining, customScaleFrom, customScalePcs, activeScalePcs } from "./core/scales.mjs";
+import { SCALES, scaleById, scalePcs, fitScales, keysContaining, scalesContaining, customScaleFrom, customScalePcs, activeScalePcs } from "./core/scales.mjs";
 import { diagramKeys, sheetData, sheetAsText } from "./core/sheet.mjs";
 import { scalesForStyle } from "./core/styles.mjs";
 import { parseChordNames, TYPING_CHIPS, typedLabel } from "./core/symbols.mjs";
@@ -785,6 +786,56 @@ const PRINT_CSS = `
   @page { margin: 14mm; }
 }`;
 
+/* A score can have fewer or more steps than a four-step chord set.
+   Keep the progression separate from the eight reusable pads. */
+function ProgressionBrowser({ tonic, mode, base, label, onTap, onLoad, occupied }) {
+  const [filters, setFilters] = useState({});
+  const [selected, setSelected] = useState(null);
+  const fields = { group: "Genre", mood: "Mood", complexity: "Complexity", steps: "Steps" };
+  const rows = useMemo(() => scores.map(s => ({
+    ...s, complexity: s[mode].complexity, steps: String(s[mode].steps.length)
+  })), [mode]);
+  const matches = rows.filter(r => Object.keys(fields).every(k => !filters[k] || filters[k] === r[k]));
+  const row = matches.find(r => r.id === selected) || matches[0];
+  const chords = row ? row[mode].steps.map(({ root, intervals, sym, outside }, i) => {
+    const rootPc = (tonic + root) % 12;
+    return { id: `library-${row.id}-${mode}-${tonic}-${i}`, rootPc, sym, outside,
+      notes: intervals.map(n => base + rootPc + n), base, degreeIndex: 0, roman: "",
+      full: DICTIONARY.find(d => d.q === sym)?.full || sym || "major" };
+  }) : [];
+  const control = { background: T.raised, color: T.ink, width: "100%", minWidth: 0, padding: 8, borderRadius: 6 };
+  return <section aria-label="Progression library" className="mb-4 rounded-lg p-3" style={{ background: T.surface }}>
+    <div className="flex items-center justify-between mb-2">
+      <strong className="text-sm">Progressions · {matches.length}/{rows.length}</strong>
+      <button className="text-xs" style={{ color: T.homeDot }} onClick={() => setFilters({})}>Clear filters</button>
+    </div>
+    <div className="grid grid-cols-2 gap-2 mb-2">
+      {Object.entries(fields).map(([field, title]) =>
+        <label key={field} className="text-xs" style={{ minWidth: 0 }}>{title}
+          <select aria-label={title} style={control} value={filters[field] || ""}
+            onChange={e => setFilters({...filters, [field]:e.target.value})}>
+            <option value="">All</option>
+            {[...new Set(rows.map(r => r[field]))].sort().map(v => <option key={v}>{v}</option>)}
+          </select>
+        </label>)}
+    </div>
+    {row ? <>
+      <select aria-label="Progression" className="text-sm" style={control} value={row.id}
+        onChange={e => setSelected(Number(e.target.value))}>
+        {matches.map(r => <option key={r.id} value={r.id}>{r.group} · {r.name}</option>)}
+      </select>
+      <p className="text-xs my-2" style={{color:T.inkSoft}}>{row.mood} · {row.complexity} · {row.steps} steps</p>
+      <div className="flex flex-wrap gap-1.5">
+        {chords.map(c => <button key={c.id} onClick={() => onTap(c)} className="rounded-md text-sm p-2"
+          style={{background:T.raised,color:T.ink}}>{label(c)}{c.outside ? "*" : ""}</button>)}
+      </div>
+      <p className="text-xs my-2" style={{color:T.inkSoft}}>Tap a chord to hear it.{chords.some(c => c.outside) && " * Contains notes outside the key."}</p>
+      <button className="px-3 py-2 rounded-md text-xs font-semibold" style={{background:T.homeDot,color:T.keyWhite}}
+        onClick={() => onLoad(chords)}>{occupied ? "Replace current loop" : "Load loop"}</button>
+    </> : <p className="text-sm" role="status">No matches. Clear filters to browse all progressions.</p>}
+  </section>;
+}
+
 export default function App() {
   const inst = useInstrument();
 
@@ -904,7 +955,7 @@ export default function App() {
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 
   useEffect(() => {
-    if (scaleById(scaleId).mode !== mode) setScaleId(mode === "minor" ? "natural-minor" : "major");
+    if (!["neutral", mode].includes(scaleById(scaleId).mode)) setScaleId(mode === "minor" ? "natural-minor" : "major");
     if (activeSet && activeSet.mode !== mode) setSetId(null);
   }, [mode]); // eslint-disable-line
   /* Leaving a tab with a finger down used to leave the note sounding for ever,
@@ -1590,7 +1641,10 @@ export default function App() {
 
 </>}
 
-            {can("sets") && <><H>Chord sets</H>
+            {can("sets") && <>
+            <ProgressionBrowser tonic={tonic} mode={mode} base={base} label={lbl} onTap={tapChord}
+              occupied={prog.length > 0} onLoad={cs => { stop(); addAll(cs); setTab("prog"); }} />
+            <H>Chord sets</H>
             <div className="flex gap-1.5 flex-wrap mb-3">
               {setsFor(mode).map((sd) => (
                 <button key={sd.id} onClick={() => setSetId(setId === sd.id ? null : sd.id)}
@@ -2011,7 +2065,7 @@ export default function App() {
             )}
 
             <div className="grid gap-1.5">
-              {[...styleGuide.suited, ...styleGuide.others].map((sc) => {
+              {[...styleGuide.suited, ...styleGuide.others, ...SCALES.filter(s => s.mode === "neutral")].map((sc) => {
                 const on = sc.id === scaleId;
                 return (
                   <button key={sc.id} onClick={() => pickScale(sc)}

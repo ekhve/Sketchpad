@@ -5,9 +5,9 @@ import { CHORD_SETS, buildSet, setsFor } from "../chordsets.mjs";
 import { DICTIONARY } from "../chords.mjs";
 import { pc } from "../notes.mjs";
 
-test("CR-CHORDSETS-01 the catalogue holds fourteen sets, each with a name, a mode, a note, eight slots and a reason for its progression", () => {
-  assert.equal(CHORD_SETS.length, 14);
-  assert.equal(new Set(CHORD_SETS.map((s) => s.id)).size, 14, "ids are unique");
+test("CR-CHORDSETS-01 the catalogue holds eighteen sets, each with a name, a mode, a note, eight slots and a reason for its progression", () => {
+  assert.equal(CHORD_SETS.length, 18);
+  assert.equal(new Set(CHORD_SETS.map((s) => s.id)).size, 18, "ids are unique");
   for (const s of CHORD_SETS) {
     assert.ok(s.name && s.note && s.why, s.id);
     assert.ok(["major", "minor"].includes(s.mode), s.id);

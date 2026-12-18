@@ -102,3 +102,19 @@ link can do the same; no account is needed.
 
 **Update:** push to `main`. Each phone picks up the new version the next time
 the app is opened with a network, and uses it from the open after that.
+
+## Browse progressions
+
+Choose **Produce → Chords** and scroll to **Progressions**. Filter by genre,
+mood, complexity and step count. Tap a chord to hear it. **Load loop** puts
+the complete sequence into the loop editor, where **Play loop** repeats it.
+When a loop already exists, **Replace current loop** replaces its contents.
+The original eight-pad chord sets are still available below the browser.
+
+The 120 entries use the current tonic and mode. An asterisk marks borrowed
+tones. Complexity counts distinct pitches within an octave in the largest
+chord. Mood tags are suggestions. **Scales** includes Egyptian, Yo and both
+diminished patterns in either mode.
+
+The standalone build embeds `progressions.json`. To refresh or check it,
+follow the progression library instructions in Doinua's `docs/labs/README.md`.
