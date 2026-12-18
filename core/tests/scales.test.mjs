@@ -7,9 +7,9 @@ import { pc } from "../notes.mjs";
 const set = (xs) => [...new Set(xs)].sort((a, b) => a - b);
 const midiOf = (...pcs) => pcs.map((p, i) => 48 + p + (i % 2) * 12);   // spread over two octaves
 
-test("CR-SCALES-01 the catalogue holds seventeen scales, each with ascending intervals from 0 inside one octave", () => {
-  assert.equal(SCALES.length, 17);
-  assert.equal(new Set(SCALES.map((s) => s.id)).size, 17, "ids are unique");
+test("CR-SCALES-01 the catalogue holds twenty-five scales, each with ascending intervals from 0 inside one octave", () => {
+  assert.equal(SCALES.length, 25);
+  assert.equal(new Set(SCALES.map((s) => s.id)).size, 25, "ids are unique");
   for (const s of SCALES) {
     assert.equal(s.iv[0], 0, `${s.id} starts on the tonic`);
     assert.ok(s.iv.every((x, i) => Number.isInteger(x) && x >= 0 && x < 12 && (i === 0 || x > s.iv[i - 1])), `${s.id}: ${s.iv}`);
