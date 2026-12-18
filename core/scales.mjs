@@ -58,6 +58,14 @@ const SCALES = [
     mood: "A passing major seventh leads back home", tags: ["jazz"] },
   { id: "minor-6-pentatonic", name: "Minor 6 pentatonic", iv: [0, 3, 5, 7, 9], mode: "minor",
     mood: "An open minor sound with a bright sixth", tags: ["soul"] },
+  { id: "egyptian", name: "Egyptian", iv: [0, 2, 5, 7, 10], mode: "neutral",
+    mood: "Open fifths and a suspended second", tags: ["melody"] },
+  { id: "yo", name: "Yo", iv: [0, 2, 5, 7, 9], mode: "neutral",
+    mood: "A bright sixth without a third", tags: ["melody"] },
+  { id: "diminished-hw", name: "Diminished H-W", iv: [0, 1, 3, 4, 6, 7, 9, 10], mode: "neutral",
+    mood: "Half then whole steps over a dominant chord", tags: ["jazz"] },
+  { id: "diminished-wh", name: "Diminished W-H", iv: [0, 2, 3, 5, 6, 8, 9, 11], mode: "neutral",
+    mood: "Whole then half steps over diminished sevenths", tags: ["jazz"] },
 ];
 
 const scaleById = (id) => SCALES.find((s) => s.id === id);

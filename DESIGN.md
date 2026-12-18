@@ -1071,6 +1071,7 @@ Documents change in the same pass as the code. A behaviour changed by something 
 
 | Date | Change |
 |---|---|
+| 2026-12-18 | Progression browser alongside chord sets. The 120 scores follow the current key. Mood tags are suggestions. Complexity is the largest distinct pitch count in one chord. Four neutral scales are available in either mode. |
 | 2026-09-05 | Design and use cases written; Phases 1–5 built (key, piano, chords, scales, progression, explanations) |
 | 2026-09-05 | `UC-00` promoted to primary use case; palette chosen (`D-018`); solfège added (`D-019`) |
 | 2026-09-05 | Test approach established: Gherkin, extraction, traceability, mutation (`D-020`, `D-021`, `D-026`, `D-027`) |

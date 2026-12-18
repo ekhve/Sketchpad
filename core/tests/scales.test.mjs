@@ -7,13 +7,13 @@ import { pc } from "../notes.mjs";
 const set = (xs) => [...new Set(xs)].sort((a, b) => a - b);
 const midiOf = (...pcs) => pcs.map((p, i) => 48 + p + (i % 2) * 12);   // spread over two octaves
 
-test("CR-SCALES-01 the catalogue holds twenty-five scales, each with ascending intervals from 0 inside one octave", () => {
-  assert.equal(SCALES.length, 25);
-  assert.equal(new Set(SCALES.map((s) => s.id)).size, 25, "ids are unique");
+test("CR-SCALES-01 the catalogue holds twenty-nine scales, each with ascending intervals from 0 inside one octave", () => {
+  assert.equal(SCALES.length, 29);
+  assert.equal(new Set(SCALES.map((s) => s.id)).size, 29, "ids are unique");
   for (const s of SCALES) {
     assert.equal(s.iv[0], 0, `${s.id} starts on the tonic`);
     assert.ok(s.iv.every((x, i) => Number.isInteger(x) && x >= 0 && x < 12 && (i === 0 || x > s.iv[i - 1])), `${s.id}: ${s.iv}`);
-    assert.ok(["major", "minor"].includes(s.mode), `${s.id} is a major or a minor scale`);
+    assert.ok(["major", "minor", "neutral"].includes(s.mode), `${s.id} has a recognised mode`);
     assert.ok(s.name && s.mood && s.tags.length > 0, `${s.id} says what it is called, how it feels and what it suits`);
   }
   assert.deepEqual(SCALES.find((s) => s.id === "major").iv, [0, 2, 4, 5, 7, 9, 11]);
